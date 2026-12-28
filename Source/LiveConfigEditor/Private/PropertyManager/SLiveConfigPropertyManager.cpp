@@ -1005,7 +1005,7 @@ void SLiveConfigPropertyManager::BulkDeleteProperties(TArray<TSharedRef<FLiveCon
 	);
 
 	FText Title = LOCTEXT("BulkDeleteTitle", "Delete Properties");
-	if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, &Title) != EAppReturnType::Yes)
+	if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, Title) != EAppReturnType::Yes)
 	{
 		return;
 	}
@@ -1198,7 +1198,7 @@ void SLiveConfigPropertyManager::OnPropertyRowChanged(TSharedPtr<FLiveConfigProp
 					FText Title = LOCTEXT("CreateRedirectorTitle", "Create Redirector?");
 					const EAppReturnType::Type Result = FMessageDialog::Open(EAppMsgType::YesNo,
 						LOCTEXT("CreateRedirectorQuestion", "Would you like to create a property redirector for this rename? This will ensure existing references continue to work."),
-						&Title);
+						Title);
 					bCreateRedirector = (Result == EAppReturnType::Yes);
 				}
 				break;
@@ -1307,7 +1307,7 @@ void SLiveConfigPropertyManager::RemoveTag(FName TagName)
 		);
 
 		FText Title = LOCTEXT("DeleteTagTitle", "Delete Tag");
-		if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, &Title) != EAppReturnType::Yes)
+		if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, Title) != EAppReturnType::Yes)
 		{
 			return;
 		}
