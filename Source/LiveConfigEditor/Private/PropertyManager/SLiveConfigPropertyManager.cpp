@@ -30,10 +30,21 @@
 #include "Tools/SLiveConfigCleanupUnusedPropertiesWidget.h"
 #include "LiveConfigEditorLib.h"
 #include "Dialog/SMessageDialog.h"
+#include "Misc/EngineVersionComparison.h"
 #include "Misc/MessageDialog.h"
 #include "Misc/ComparisonUtility.h"
 
 #define LOCTEXT_NAMESPACE "SLiveConfigPropertyManager"
+
+static bool ConfirmPropertyAction(const FText& Message, const FText& Title)
+{
+	// UE 5.2 requires a title pointer. That overload was deprecated in 5.3 and removed in 5.9.
+#if UE_VERSION_OLDER_THAN(5, 3, 0)
+	return FMessageDialog::Open(EAppMsgType::YesNo, Message, &Title) == EAppReturnType::Yes;
+#else
+	return FMessageDialog::Open(EAppMsgType::YesNo, Message, Title) == EAppReturnType::Yes;
+#endif
+}
 
 SLATE_IMPLEMENT_WIDGET(SLiveConfigPropertyManager);
 
@@ -1004,8 +1015,7 @@ void SLiveConfigPropertyManager::BulkDeleteProperties(TArray<TSharedRef<FLiveCon
 		FText::AsNumber(Nodes.Num())
 	);
 
-	FText Title = LOCTEXT("BulkDeleteTitle", "Delete Properties");
-	if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, &Title) != EAppReturnType::Yes)
+	if (!ConfirmPropertyAction(ConfirmMessage, LOCTEXT("BulkDeleteTitle", "Delete Properties")))
 	{
 		return;
 	}
@@ -1195,11 +1205,9 @@ void SLiveConfigPropertyManager::OnPropertyRowChanged(TSharedPtr<FLiveConfigProp
 
 			case ELiveConfigRedirectMode::Prompt:
 				{
-					FText Title = LOCTEXT("CreateRedirectorTitle", "Create Redirector?");
-					const EAppReturnType::Type Result = FMessageDialog::Open(EAppMsgType::YesNo,
+					bCreateRedirector = ConfirmPropertyAction(
 						LOCTEXT("CreateRedirectorQuestion", "Would you like to create a property redirector for this rename? This will ensure existing references continue to work."),
-						&Title);
-					bCreateRedirector = (Result == EAppReturnType::Yes);
+						LOCTEXT("CreateRedirectorTitle", "Create Redirector?"));
 				}
 				break;
 			}
@@ -1306,8 +1314,7 @@ void SLiveConfigPropertyManager::RemoveTag(FName TagName)
 			FText::AsNumber(Count)
 		);
 
-		FText Title = LOCTEXT("DeleteTagTitle", "Delete Tag");
-		if (FMessageDialog::Open(EAppMsgType::YesNo, ConfirmMessage, &Title) != EAppReturnType::Yes)
+		if (!ConfirmPropertyAction(ConfirmMessage, LOCTEXT("DeleteTagTitle", "Delete Tag")))
 		{
 			return;
 		}
